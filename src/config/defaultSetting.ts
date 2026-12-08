@@ -89,6 +89,22 @@ const defaultSetting: LX.AppSetting = {
   'list.addMusicLocationType': 'top',
 
   'download.fileName': '歌名 - 歌手',
+  'download.quality': 'highest',
+  'download.savePath': '',
+  'download.maxDownloadNum': 3,
+  'download.skipExistFile': true,
+  'download.isUseOtherSource': true,
+  'download.isPlayLocalDownloaded': true,
+  'download.isDownloadLrc': false,
+  'download.lrcFormat': 'utf8',
+  'download.isDownloadTLrc': false,
+  'download.isDownloadRLrc': false,
+  'download.isDownloadLxLrc': false,
+  'download.isEmbedPic': true,
+  'download.isEmbedLyric': true,
+  'download.isEmbedLyricT': false,
+  'download.isEmbedLyricR': false,
+  'download.isEmbedLyricLx': false,
 
   'sync.enable': false,
 

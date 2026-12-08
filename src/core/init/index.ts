@@ -53,10 +53,10 @@ export default async() => {
 
   registerPlaybackService()
   bootLog('Playback Service Registered.')
-  await initPlayer(setting)
-  bootLog('Player inited.')
   await dataInit(setting)
   bootLog('Data inited.')
+  await initPlayer(setting)
+  bootLog('Player inited.')
   await initCommonState(setting)
   bootLog('Common State inited.')
 

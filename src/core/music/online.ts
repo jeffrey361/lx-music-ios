@@ -5,6 +5,9 @@ import {
 } from '@/utils/data'
 import { updateListMusics } from '@/core/list'
 import settingState from '@/store/setting/state'
+import { findDownloadedMusicPath } from '@/core/download/utils'
+import { readLyric, readPic } from '@/utils/localMediaMetadata'
+import { parseLyric } from './local'
 
 import {
   buildLyricInfo,
@@ -52,6 +55,10 @@ export const getMusicUrlInfo = async({ musicInfo, quality, isRefresh, allowToggl
 
   //   // return Promise.reject(new Error('该歌曲没有可播放的音频'))
   // }
+  if (!isRefresh && !quality && settingState.setting['download.isPlayLocalDownloaded']) {
+    const downloadedPath = await findDownloadedMusicPath(musicInfo)
+    if (downloadedPath) return { url: downloadedPath, quality: null }
+  }
   const targetQuality = quality ?? getPlayQuality(settingState.setting['player.playQuality'], musicInfo)
   const cachedUrl = await getStoreMusicUrl(musicInfo, targetQuality)
   if (cachedUrl && !isRefresh) return { url: cachedUrl, quality: targetQuality }
@@ -78,6 +85,16 @@ export const getPicUrl = async({ musicInfo, listId, isRefresh, allowToggleSource
   allowToggleSource?: boolean
   onToggleSource?: (musicInfo?: LX.Music.MusicInfoOnline) => void
 }): Promise<string> => {
+  if (!isRefresh && settingState.setting['download.isPlayLocalDownloaded']) {
+    const downloadedPath = await findDownloadedMusicPath(musicInfo)
+    if (downloadedPath) {
+      let localPic = await readPic(downloadedPath).catch(() => null)
+      if (localPic) {
+        if (localPic.startsWith('/')) localPic = `file://${localPic}`
+        return localPic
+      }
+    }
+  }
   if (musicInfo.meta.picUrl && !isRefresh) return musicInfo.meta.picUrl
   return handleGetOnlinePicUrl({ musicInfo, onToggleSource, isRefresh, allowToggleSource }).then(({ url, musicInfo: targetMusicInfo, isFromCache }) => {
     // picRequest = null
@@ -98,6 +115,17 @@ export const getLyricInfo = async({ musicInfo, isRefresh, allowToggleSource = tr
   if (!isRefresh) {
     const lyricInfo = await getCachedLyricInfo(musicInfo)
     if (lyricInfo) return buildLyricInfo(lyricInfo)
+
+    if (settingState.setting['download.isPlayLocalDownloaded']) {
+      const downloadedPath = await findDownloadedMusicPath(musicInfo)
+      if (downloadedPath) {
+        const rawlrc = await readLyric(downloadedPath).catch(() => null)
+        if (rawlrc) {
+          const parsed = parseLyric(rawlrc)
+          if (parsed.lyric) return buildLyricInfo(parsed)
+        }
+      }
+    }
   }
 
   // lrcRequest = music[musicInfo.source].getLyric(musicInfo)

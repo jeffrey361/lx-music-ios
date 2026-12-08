@@ -92,7 +92,7 @@ export const readMetadata = async(filePath: string): Promise<MusicMetadataFull |
   return createFallbackMetadata(filePath)
 }
 
-export const writeMetadata = async(filePath: string, metadata: MusicMetadataFull): Promise<void> => {
+export const writeMetadata = async(filePath: string, metadata: Pick<MusicMetadataFull, 'albumName' | 'singer' | 'name'>): Promise<void> => {
   if (nativeLocalMediaMetadata?.writeMetadata) {
     return nativeLocalMediaMetadata.writeMetadata(filePath, {
       name: metadata.name,

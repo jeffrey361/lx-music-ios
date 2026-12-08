@@ -26,6 +26,7 @@ const syncHostPrefix = storageDataPrefix.syncHost
 const syncHostHistoryPrefix = storageDataPrefix.syncHostHistory
 const listPrefix = storageDataPrefix.list
 const dislikeListPrefix = storageDataPrefix.dislikeList
+const downloadListKey = storageDataPrefix.downloadList
 const userApiPrefix = storageDataPrefix.userApi
 const openStoragePathPrefix = storageDataPrefix.openStoragePath
 const selectedManagedFolderPrefix = storageDataPrefix.selectedManagedFolder
@@ -589,4 +590,22 @@ export const setUserApiAllowShowUpdateAlert = async(id: string, enable: boolean)
   if (!targetApi) return
   targetApi.allowShowUpdateAlert = enable
   await saveData(userApiPrefix, userApis)
+}
+
+let downloadListCache: LX.Download.ListItem[] | null = null
+const saveDownloadListThrottle = throttle(() => {
+  if (!downloadListCache) return
+  void saveData(downloadListKey, downloadListCache)
+}, 800)
+
+export const getDownloadList = async(): Promise<LX.Download.ListItem[]> => {
+  return await getData<LX.Download.ListItem[]>(downloadListKey) ?? []
+}
+export const saveDownloadList = (list: LX.Download.ListItem[], immediate = false) => {
+  downloadListCache = list
+  if (immediate) {
+    void saveData(downloadListKey, list)
+  } else {
+    saveDownloadListThrottle()
+  }
 }

@@ -1,6 +1,8 @@
 import { getPlayInfo } from '@/utils/data'
 import { getListMusics } from '@/core/list'
 import { playList, play } from '@/core/player/player'
+import { LIST_IDS } from '@/config/constant'
+import downloadState from '@/store/download/state'
 
 
 export default async(setting: LX.AppSetting) => {
@@ -8,7 +10,9 @@ export default async(setting: LX.AppSetting) => {
   global.lx.restorePlayInfo = null
   if (!info?.listId || info.index < 0) return
 
-  const list = await getListMusics(info.listId)
+  const list = info.listId == LIST_IDS.DOWNLOAD
+    ? downloadState.list
+    : await getListMusics(info.listId)
   if (!list[info.index]) return
   global.lx.restorePlayInfo = info
 

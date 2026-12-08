@@ -461,6 +461,86 @@ declare global {
       'download.fileName': '歌名 - 歌手' | '歌手 - 歌名' | '歌名'
 
       /**
+       * 默认下载音质（highest 表示自动选择当前可用最高音质）
+       */
+      'download.quality': LX.Quality | 'highest'
+
+      /**
+       * 下载保存路径（留空使用平台默认路径）
+       */
+      'download.savePath': string
+
+      /**
+       * 最大同时下载任务数
+       */
+      'download.maxDownloadNum': number
+
+      /**
+       * 跳过已存在的同名文件
+       */
+      'download.skipExistFile': boolean
+
+      /**
+       * 下载失败时是否允许自动换源
+       */
+      'download.isUseOtherSource': boolean
+
+      /**
+       * 播放在线列表歌曲时优先播放已下载的本地文件
+       */
+      'download.isPlayLocalDownloaded': boolean
+
+      /**
+       * 下载独立 .lrc 歌词文件
+       */
+      'download.isDownloadLrc': boolean
+
+      /**
+       * 独立 .lrc 歌词文件编码
+       */
+      'download.lrcFormat': 'utf8' | 'gbk'
+
+      /**
+       * 独立歌词文件包含翻译
+       */
+      'download.isDownloadTLrc': boolean
+
+      /**
+       * 独立歌词文件包含罗马音
+       */
+      'download.isDownloadRLrc': boolean
+
+      /**
+       * 独立歌词文件包含逐字歌词
+       */
+      'download.isDownloadLxLrc': boolean
+
+      /**
+       * 写入元数据并内嵌封面
+       */
+      'download.isEmbedPic': boolean
+
+      /**
+       * 内嵌歌词到音频文件
+       */
+      'download.isEmbedLyric': boolean
+
+      /**
+       * 内嵌歌词包含翻译
+       */
+      'download.isEmbedLyricT': boolean
+
+      /**
+       * 内嵌歌词包含罗马音
+       */
+      'download.isEmbedLyricR': boolean
+
+      /**
+       * 内嵌歌词包含逐字歌词
+       */
+      'download.isEmbedLyricLx': boolean
+
+      /**
        * 是否启用同步
        */
       'sync.enable': boolean

@@ -59,6 +59,7 @@ export const isNativeFlacPlayerAvailable = () => Platform.OS == 'ios' && isStrea
 
 export const shouldUseNativeFlacPlayer = async(musicInfo: LX.Player.PlayMusic, _url: string, quality?: LX.Quality | null) => {
   if (!isNativeFlacPlayerAvailable()) return false
+  if (!isRemoteUrl(_url)) return false
 
   if (quality != null) return preferredPreciseQualities.has(quality)
   return getMusicInfo(musicInfo).source != 'local' && preferredPreciseQualities.has(settingState.setting['player.playQuality'])
