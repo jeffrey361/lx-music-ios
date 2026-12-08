@@ -7,6 +7,16 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      clean_build:
+        description: 'Force clean Xcode build (ignore DerivedData cache)'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -14,7 +24,7 @@ permissions:
 jobs:
   build-ios-ipa:
     name: iOS IPA
-    runs-on: macos-15-intel
+    runs-on: macos-15
     env:
       NO_FLIPPER: 1
       IOS_SCHEME: LxMusicMobile
@@ -46,14 +56,37 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Restore CocoaPods and LXLibFLAC cache
+        id: pods-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ios/Podfile.lock
+            ios/LxMusicMobile.xcworkspace
+            ios/Vendor/LXLibFLAC/build/LXLibFLAC.xcframework
+          key: pods-macos15-${{ hashFiles('ios/Podfile', 'package-lock.json', 'dependencies-patch.js', 'ios/Vendor/LXLibFLAC/build_xcframework.sh') }}
+
       - name: Install CocoaPods
+        if: steps.pods-cache.outputs.cache-hit != 'true'
         run: gem install cocoapods -v 1.16.2 --no-document
 
       - name: Install CocoaPods dependencies
+        if: steps.pods-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           cd ios
-          pod install --repo-update
+          pod install || pod install --repo-update
+
+      - name: Restore Xcode DerivedData cache
+        if: ${{ inputs.clean_build != true }}
+        uses: actions/cache@v4
+        with:
+          path: build/DerivedData
+          key: derived-macos15-${{ hashFiles('ios/Podfile', 'package-lock.json', 'dependencies-patch.js', 'ios/LxMusicMobile/**') }}-${{ github.sha }}
+          restore-keys: |
+            derived-macos15-${{ hashFiles('ios/Podfile', 'package-lock.json', 'dependencies-patch.js', 'ios/LxMusicMobile/**') }}-
+            derived-macos15-
 
       - name: Read package version
         shell: bash
@@ -68,6 +101,10 @@ jobs:
         run: |
           mkdir -p build
           set -o pipefail
+          XCODE_ACTIONS="build"
+          if [[ "${{ inputs.clean_build }}" == "true" ]]; then
+            XCODE_ACTIONS="clean build"
+          fi
           xcodebuild \
             -workspace "$IOS_WORKSPACE" \
             -scheme "$IOS_SCHEME" \
@@ -80,7 +117,7 @@ jobs:
             CURRENT_PROJECT_VERSION="$PACKAGE_VERSION_CODE" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            clean build 2>&1 | tee build/xcodebuild.log
+            $XCODE_ACTIONS 2>&1 | tee build/xcodebuild.log
 
       - name: Show first Xcode errors
         if: failure()
