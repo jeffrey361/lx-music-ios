@@ -1,3 +1,9 @@
+> **项目来源说明 / Attribution**
+>
+> - 本仓库基于 [mapxn/lx-music-mobile](https://github.com/mapxn/lx-music-mobile)（`ios-adaptation` 分支）二次修改，完整保留原作者的 iOS 适配工作。
+> - 原项目来自 [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile)（Apache License 2.0）。
+> - 本分支在 `mapxn/lx-music-mobile` 基础上新增了下载管理模块（多任务并发下载、默认音质一键下载、iOS「文件」App 共享目录保存、元数据/封面/歌词写入与离线优先播放）。
+
 <p align="center"><a href="https://github.com/lyswhut/lx-music-mobile"><img width="200" src="https://github.com/lyswhut/lx-music-mobile/blob/master/doc/images/icon.png" alt="lx-music logo"></a></p>
 
 <h1 align="center">LX Music 移动版</h1>
