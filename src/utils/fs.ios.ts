@@ -39,9 +39,17 @@ const audioMimeTypeMap: Record<string, string> = {
   aac: 'audio/aac',
 }
 
+const safeDecodeURI = (value: string) => {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 const normalizePath = (path: string) => path.startsWith('file://')
-  ? decodeURIComponent(path.replace(/^file:\/\//, ''))
-  : decodeURIComponent(path)
+  ? safeDecodeURI(path.replace(/^file:\/\//, ''))
+  : path
 
 const getName = (path: string) => {
   const normalizedPath = normalizePath(path)
@@ -110,6 +118,8 @@ export const stat = async(path: string): Promise<FileType> => {
 export const hash = async(path: string, algorithm: HashAlgorithm) => RNFS.hash(normalizePath(path), algorithm)
 
 export const readFile = async(path: string, encoding: Encoding = 'utf8') => RNFS.readFile(normalizePath(path), encoding)
+
+export const copyFile = async(fromPath: string, toPath: string) => RNFS.copyFile(normalizePath(fromPath), normalizePath(toPath))
 
 export const moveFile = async(fromPath: string, toPath: string) => RNFS.moveFile(normalizePath(fromPath), normalizePath(toPath))
 export const gzipFile = async(fromPath: string, toPath: string) => {

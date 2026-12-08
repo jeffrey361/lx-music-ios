@@ -176,8 +176,8 @@ const downloadUrlToFile = async(
   let lastBytes = 0
 
   const taskHandle = downloadFile(url, tempPath, {
-    background: Platform.OS == 'ios',
-    discretionary: false,
+    background: false,
+    cacheable: false,
     connectionTimeout: 20000,
     readTimeout: 30000,
     progressInterval: 350,
